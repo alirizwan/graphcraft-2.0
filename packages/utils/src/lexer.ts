@@ -1,7 +1,7 @@
 import { Token, TokenType } from './types/lexer';
 import { GslError } from './error';
 
-const KNOWN_FIELD_ATTRS = [
+export const KNOWN_FIELD_ATTRS = [
   'pk',
   'unique',
   'index',

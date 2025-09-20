@@ -9,17 +9,21 @@ import {
   ModelDecl,
   FieldIR,
   SchemaIR,
+  TopLevelDecl,
+  ConfigDecl,
+  EnumDecl
 } from './types/ast';
 import { EffectiveConfig, IdStrategy } from './types/config';
 import { Token, TokenType } from './types/lexer';
+
 import { GslError } from './error';
+import { makeCodeFrame, lex, KNOWN_FIELD_ATTRS } from './lexer';
+import { deepMergeConfig } from './config-presets';
 
 // Minimal GSL: config | enum | model { fields + @@index }, with auto system fields.
 // Goals: readable names, no 1-letter vars, concise but production-grade structure.
 
-///////////////////////////
-// 1) AST & IR types
-///////////////////////////
+// 1) AST & IR
 
 function funcDefault(name: 'uuidv7' | 'uuid4' | 'cuid2' | 'identity' | 'now'): DefaultValueIR {
   return { kind: 'func', value: name };
@@ -37,66 +41,6 @@ function idDefaultName(strategy: IdStrategy): 'uuidv7' | 'uuid4' | 'cuid2' | 'id
       return 'identity';
   }
 }
-
-///////////////////////////
-// 2) Config & presets
-///////////////////////////
-
-export const PRESETS: Record<string, Partial<EffectiveConfig>> = {
-  default: {
-    id: { enabled: true, name: 'id', strategy: 'uuidv7', primaryKey: true },
-    timestamps: {
-      createdAt: { enabled: true, name: 'createdAt', type: 'datetime' },
-      updatedAt: { enabled: true, name: 'updatedAt', type: 'datetime' },
-    },
-    softDelete: { enabled: false, name: 'deletedAt' },
-  },
-  'sql-bigint-softdelete': {
-    id: { enabled: true, name: 'id', strategy: 'bigint_identity', primaryKey: true },
-    timestamps: {
-      createdAt: { enabled: true, name: 'createdAt', type: 'datetime' },
-      updatedAt: { enabled: true, name: 'updatedAt', type: 'datetime' },
-    },
-    softDelete: { enabled: true, name: 'deletedAt' },
-  },
-};
-
-export function defaultConfig(): EffectiveConfig {
-  const preset = PRESETS.default!;
-  return {
-    presetName: 'default',
-    id: { enabled: true, name: 'id', strategy: 'uuidv7', primaryKey: true },
-    timestamps: {
-      createdAt: { enabled: true, name: 'createdAt', type: 'datetime' },
-      updatedAt: { enabled: true, name: 'updatedAt', type: 'datetime' },
-    },
-    softDelete: { enabled: false, name: 'deletedAt' },
-    enums: {},
-    ...preset,
-  } as EffectiveConfig;
-}
-
-function deepMergeConfig(
-  base: EffectiveConfig,
-  override: Partial<EffectiveConfig>
-): EffectiveConfig {
-  const merged: EffectiveConfig = JSON.parse(JSON.stringify(base));
-  for (const key of Object.keys(override) as (keyof EffectiveConfig)[]) {
-    const value = override[key];
-    if (value && typeof value === 'object' && !Array.isArray(value)) {
-      merged[key] = { ...(merged as any)[key], ...(value as any) } as any;
-    } else if (value !== undefined) {
-      (merged as any)[key] = value;
-    }
-  }
-  return merged;
-}
-
-///////////////////////////
-// 3) Lexer
-///////////////////////////
-
-
 
 ///////////////////////////
 // 4) Parser (config, enum, model, fields, attributes)

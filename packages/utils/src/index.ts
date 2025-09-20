@@ -1,4 +1,4 @@
-import { parseSchema, buildIR, debugTokens } from './gsl';
+import { parseSchema, buildIR, debugTokens } from './parser';
 
 const source = `
 config {
