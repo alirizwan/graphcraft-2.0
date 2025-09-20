@@ -1,0 +1,30 @@
+{
+  "name": "graphcraft",
+  "private": true,
+  "packageManager": "pnpm@9.9.0",
+  "type": "module",
+  "scripts": {
+    "clean": "rimraf \"packages/*/dist\"",
+    "build": "pnpm -r build",
+    "dev": "pnpm -r dev",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "format": "prettier --write .",
+    "start:utils": "tsx packages/utils/src/index.ts"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^26.0.0",
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-typescript": "^11.1.6",
+    "@types/node": "^22.5.0",
+    "@typescript-eslint/eslint-plugin": "^8.7.0",
+    "@typescript-eslint/parser": "^8.7.0",
+    "eslint": "^9.10.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.3.3",
+    "rimraf": "^6.0.1",
+    "rollup": "^4.22.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.6.2"
+  }
+}

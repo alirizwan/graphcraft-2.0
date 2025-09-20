@@ -1,0 +1,24 @@
+{
+  "name": "@lib/utils",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/esm/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/esm/index.js",
+      "require": "./dist/amd/index.js",
+      "types": "./dist/types/index.d.ts"
+    }
+  },
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "npm run clean && npm run build:esm && npm run build:amd",
+    "build:esm": "tsc -p tsconfig.esm.json",
+    "build:amd": "tsc -p tsconfig.amd.json",
+    "dev": "tsc -w -p tsconfig.esm.json",
+    "typecheck": "tsc -p tsconfig.base.json --noEmit",
+    "lint": "eslint \"src/**/*.{ts,tsx}\""
+  }
+}
