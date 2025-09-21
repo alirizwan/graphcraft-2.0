@@ -11,14 +11,16 @@ import {
   SchemaIR,
   TopLevelDecl,
   ConfigDecl,
-  EnumDecl
+  EnumDecl,
+  ModelIR
 } from './types/ast';
 import { EffectiveConfig, IdStrategy } from './types/config';
 import { Token, TokenType } from './types/lexer';
 
 import { GslError } from './error';
+import { didYouMean, PRIMITIVES } from './suggestor';
 import { makeCodeFrame, lex, KNOWN_FIELD_ATTRS } from './lexer';
-import { deepMergeConfig } from './config-presets';
+import { deepMergeConfig, defaultConfig, PRESETS } from './config-presets';
 
 // Minimal GSL: config | enum | model { fields + @@index }, with auto system fields.
 // Goals: readable names, no 1-letter vars, concise but production-grade structure.
@@ -52,6 +54,7 @@ export function parseSchema(input: string): SchemaAST {
   let tokenIndex = 0;
 
   const current = () => tokens[tokenIndex];
+  const moveAhead = () => tokenIndex ++;
   const consume = (type?: TokenType, value?: string, what?: string): Token => {
     const tok = current();
     if (type && tok.type !== type) {
@@ -72,11 +75,11 @@ export function parseSchema(input: string): SchemaAST {
         makeCodeFrame(sourceInput, tok.line, tok.column)
       );
     }
-    tokenIndex++;
+    moveAhead();
     return tok;
   };
-  const match = (type: TokenType, value?: string) =>
-    current().type === type && (!value || current().value === value);
+
+  const match = (type: TokenType, value?: string) => current().type === type && (!value || current().value === value);
 
   const declarations: TopLevelDecl[] = [];
 
@@ -411,11 +414,14 @@ export function parseSchema(input: string): SchemaAST {
     // ---- enum (unknown ident) ----
     // If an unknown identifier is followed by '(', that’s probably a mistake (enums don't take params).
     if (match('lparen')) {
+      const suggestion = didYouMean(base, PRIMITIVES);
       throw new GslError(
         `Type '${base}' is not a known primitive. If it's an enum, do not use parentheses.`,
         current().line,
         current().column,
-        `Write enum fields as: status Status  (no parameters)`,
+        suggestion
+          ? `Did you mean '${suggestion}(...)'? If '${base}' is an enum, remove the parentheses: status ${base}`
+          : `If '${base}' is an enum, write it without parentheses: status ${base}`,
         makeCodeFrame(sourceInput, baseToken.line, baseToken.column)
       );
     }
@@ -739,29 +745,10 @@ export function parseSchema(input: string): SchemaAST {
       if (tok.type === 'rparen') depth--;
       if (depth === 0) break;
       parts.push(tok.value ?? tok.type);
-      tokenIndex++;
+      moveAhead();
     }
     consume('rparen');
     return `@@${kind}(${parts.join(' ')})`;
-  }
-
-  function isPrimitive(name: string): name is PrimitiveType {
-    return [
-      'string',
-      'text',
-      'int',
-      'bigint',
-      'float',
-      'double',
-      'decimal',
-      'boolean',
-      'date',
-      'time',
-      'datetime',
-      'uuid',
-      'json',
-      'bytes',
-    ].includes(name);
   }
 }
 

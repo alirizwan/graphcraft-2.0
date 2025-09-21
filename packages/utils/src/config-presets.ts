@@ -1,4 +1,4 @@
-import { EffectiveConfig } from "./types/config";
+import { EffectiveConfig } from './types/config';
 
 export const PRESETS: Record<string, Partial<EffectiveConfig>> = {
   default: {

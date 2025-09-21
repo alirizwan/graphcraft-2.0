@@ -16,7 +16,8 @@ export type PrimitiveType =
   | 'datetime'
   | 'uuid'
   | 'json'
-  | 'bytes';
+  | 'bytes'
+  | 'native';
 
 export type TypeRef =
   | {
