@@ -12,7 +12,7 @@ import {
   TopLevelDecl,
   ConfigDecl,
   EnumDecl,
-  ModelIR
+  ModelIR,
 } from './types/ast';
 import { EffectiveConfig, IdStrategy } from './types/config';
 import { Token, TokenType } from './types/lexer';
@@ -54,7 +54,7 @@ export function parseSchema(input: string): SchemaAST {
   let tokenIndex = 0;
 
   const current = () => tokens[tokenIndex];
-  const moveAhead = () => tokenIndex ++;
+  const moveAhead = () => tokenIndex++;
   const consume = (type?: TokenType, value?: string, what?: string): Token => {
     const tok = current();
     if (type && tok.type !== type) {
@@ -79,7 +79,8 @@ export function parseSchema(input: string): SchemaAST {
     return tok;
   };
 
-  const match = (type: TokenType, value?: string) => current().type === type && (!value || current().value === value);
+  const match = (type: TokenType, value?: string) =>
+    current().type === type && (!value || current().value === value);
 
   const declarations: TopLevelDecl[] = [];
 

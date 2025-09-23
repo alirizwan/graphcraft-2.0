@@ -1,4 +1,4 @@
-import { parseSchema, buildIR, debugTokens } from './parser';
+import SchemaParser from './parser-class';
 
 const source = `
 config {
@@ -161,11 +161,9 @@ model Address @table("addresses") {
 }
 
 `;
-debugTokens(`
-model User {
-  email string @unique @length(1,180)
-}
-`);
-const ast = parseSchema(source);
-const ir = buildIR(ast);
+const parser = new SchemaParser(source);
+const ast = parser.parse();
+const ir = parser.buildIR(ast);
+//const ast = parseSchema(source);
+//const ir = buildIR(ast);
 console.log(JSON.stringify(ir, null, 2));

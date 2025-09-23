@@ -1,0 +1,1687 @@
+{
+  "version": 1,
+  "dialect": "postgres",
+  "schemaHash": "a214085792b999c6e321422249b7fc0e14a1587cb7412fb98aa28fed1f98bedd",
+  "schema": {
+    "config": {
+      "presetName": "default",
+      "id": {
+        "enabled": true,
+        "name": "id",
+        "strategy": "uuidv7",
+        "primaryKey": true
+      },
+      "timestamps": {
+        "createdAt": {
+          "enabled": true,
+          "name": "createdAt",
+          "type": "datetime"
+        },
+        "updatedAt": {
+          "enabled": true,
+          "name": "updatedAt",
+          "type": "datetime"
+        }
+      },
+      "softDelete": {
+        "enabled": false,
+        "name": "deletedAt"
+      },
+      "enums": {
+        "Currency": [
+          "USD",
+          "EUR",
+          "GBP"
+        ],
+        "OrgRole": [
+          "Owner",
+          "Admin",
+          "Member",
+          "Viewer"
+        ],
+        "OrderStatus": [
+          "Pending",
+          "Paid",
+          "Shipped",
+          "Cancelled",
+          "Refunded"
+        ]
+      }
+    },
+    "enums": [
+      {
+        "name": "Currency",
+        "values": [
+          "EUR",
+          "GBP",
+          "USD"
+        ]
+      },
+      {
+        "name": "OrderStatus",
+        "values": [
+          "Cancelled",
+          "Paid",
+          "Pending",
+          "Refunded",
+          "Shipped"
+        ]
+      },
+      {
+        "name": "OrgRole",
+        "values": [
+          "Admin",
+          "Member",
+          "Owner",
+          "Viewer"
+        ]
+      },
+      {
+        "name": "PostStatus",
+        "values": [
+          "Archived",
+          "Draft",
+          "Published"
+        ]
+      }
+    ],
+    "models": [
+      {
+        "name": "Address",
+        "tableName": "addresses",
+        "fields": [
+          {
+            "name": "city",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 1,
+              "max": 80
+            }
+          },
+          {
+            "name": "country",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 2,
+              "max": 2
+            }
+          },
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            }
+          },
+          {
+            "name": "isDefault",
+            "type": {
+              "kind": "primitive",
+              "name": "boolean"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "literal",
+              "value": "false"
+            }
+          },
+          {
+            "name": "label",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "string"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 1,
+              "max": 40
+            }
+          },
+          {
+            "name": "line1",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 1,
+              "max": 120
+            }
+          },
+          {
+            "name": "line2",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "string"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 0,
+              "max": 120
+            }
+          },
+          {
+            "name": "postal",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 1,
+              "max": 20
+            }
+          },
+          {
+            "name": "region",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "string"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 0,
+              "max": 80
+            }
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          },
+          {
+            "name": "userId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": true,
+            "reference": {
+              "model": "User",
+              "field": "id"
+            }
+          }
+        ],
+        "indexes": [
+          {
+            "name": "addresses_user_default_idx",
+            "unique": false,
+            "columns": [
+              {
+                "expr": "userId"
+              },
+              {
+                "expr": "isDefault"
+              }
+            ]
+          }
+        ],
+        "relations": []
+      },
+      {
+        "name": "Comment",
+        "tableName": "comments",
+        "fields": [
+          {
+            "name": "authorId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": true,
+            "reference": {
+              "model": "User",
+              "field": "id"
+            }
+          },
+          {
+            "name": "body",
+            "type": {
+              "kind": "primitive",
+              "name": "text"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            }
+          },
+          {
+            "name": "isEdited",
+            "type": {
+              "kind": "primitive",
+              "name": "boolean"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "literal",
+              "value": "false"
+            }
+          },
+          {
+            "name": "postId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": true,
+            "reference": {
+              "model": "Post",
+              "field": "id"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          }
+        ],
+        "indexes": [
+          {
+            "unique": false,
+            "columns": [
+              {
+                "expr": "postId"
+              },
+              {
+                "expr": "authorId"
+              }
+            ]
+          }
+        ],
+        "relations": []
+      },
+      {
+        "name": "Membership",
+        "tableName": "memberships",
+        "fields": [
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            }
+          },
+          {
+            "name": "invitedBy",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "uuid"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "reference": {
+              "model": "User",
+              "field": "id"
+            }
+          },
+          {
+            "name": "orgId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "reference": {
+              "model": "Organization",
+              "field": "id"
+            }
+          },
+          {
+            "name": "role",
+            "type": {
+              "kind": "enum",
+              "name": "OrgRole"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "literal",
+              "value": "Member"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          },
+          {
+            "name": "userId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "reference": {
+              "model": "User",
+              "field": "id"
+            }
+          }
+        ],
+        "indexes": [
+          {
+            "unique": true,
+            "columns": [
+              {
+                "expr": "userId"
+              },
+              {
+                "expr": "orgId"
+              }
+            ]
+          },
+          {
+            "unique": false,
+            "columns": [
+              {
+                "expr": "orgId"
+              },
+              {
+                "expr": "role"
+              }
+            ]
+          }
+        ],
+        "relations": []
+      },
+      {
+        "name": "OrderItem",
+        "tableName": "order_items",
+        "fields": [
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            }
+          },
+          {
+            "name": "lineTotal",
+            "type": {
+              "kind": "primitive",
+              "name": "decimal",
+              "decimalMeta": {
+                "precision": 12,
+                "scale": 2
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "orderId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": true,
+            "reference": {
+              "model": "Order",
+              "field": "id"
+            }
+          },
+          {
+            "name": "productId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": true,
+            "reference": {
+              "model": "Product",
+              "field": "id"
+            }
+          },
+          {
+            "name": "quantity",
+            "type": {
+              "kind": "primitive",
+              "name": "int"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "unitPrice",
+            "type": {
+              "kind": "primitive",
+              "name": "decimal",
+              "decimalMeta": {
+                "precision": 12,
+                "scale": 2
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          }
+        ],
+        "indexes": [
+          {
+            "unique": true,
+            "columns": [
+              {
+                "expr": "orderId"
+              },
+              {
+                "expr": "productId"
+              }
+            ]
+          }
+        ],
+        "relations": []
+      },
+      {
+        "name": "Order",
+        "tableName": "orders",
+        "fields": [
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            }
+          },
+          {
+            "name": "notes",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "text"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "status",
+            "type": {
+              "kind": "enum",
+              "name": "OrderStatus"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "literal",
+              "value": "Pending"
+            }
+          },
+          {
+            "name": "subtotal",
+            "type": {
+              "kind": "primitive",
+              "name": "decimal",
+              "decimalMeta": {
+                "precision": 12,
+                "scale": 2
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "tax",
+            "type": {
+              "kind": "primitive",
+              "name": "decimal",
+              "decimalMeta": {
+                "precision": 8,
+                "scale": 2
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "total",
+            "type": {
+              "kind": "primitive",
+              "name": "decimal",
+              "decimalMeta": {
+                "precision": 12,
+                "scale": 2
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          },
+          {
+            "name": "userId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": true,
+            "reference": {
+              "model": "User",
+              "field": "id"
+            }
+          }
+        ],
+        "indexes": [
+          {
+            "unique": false,
+            "columns": [
+              {
+                "expr": "userId"
+              },
+              {
+                "expr": "status"
+              }
+            ]
+          }
+        ],
+        "relations": []
+      },
+      {
+        "name": "Organization",
+        "tableName": "organizations",
+        "fields": [
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "domain",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "string"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 3,
+              "max": 120
+            }
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            }
+          },
+          {
+            "name": "isVerified",
+            "type": {
+              "kind": "primitive",
+              "name": "boolean"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "literal",
+              "value": "false"
+            }
+          },
+          {
+            "name": "name",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": true,
+            "isIndexed": false,
+            "length": {
+              "min": 2,
+              "max": 120
+            }
+          },
+          {
+            "name": "new",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "plan",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "literal",
+              "value": "free"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          }
+        ],
+        "indexes": [
+          {
+            "unique": false,
+            "columns": [
+              {
+                "expr": "domain"
+              }
+            ]
+          }
+        ],
+        "relations": []
+      },
+      {
+        "name": "PostTag",
+        "tableName": "post_tags",
+        "fields": [
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "postId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "reference": {
+              "model": "Post",
+              "field": "id"
+            }
+          },
+          {
+            "name": "tagId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "reference": {
+              "model": "Tag",
+              "field": "id"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          }
+        ],
+        "indexes": [
+          {
+            "unique": true,
+            "columns": [
+              {
+                "expr": "postId"
+              },
+              {
+                "expr": "tagId"
+              }
+            ]
+          },
+          {
+            "unique": false,
+            "columns": [
+              {
+                "expr": "tagId"
+              }
+            ]
+          }
+        ],
+        "relations": []
+      },
+      {
+        "name": "Post",
+        "tableName": "posts",
+        "fields": [
+          {
+            "name": "authorId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": true,
+            "reference": {
+              "model": "User",
+              "field": "id"
+            }
+          },
+          {
+            "name": "body",
+            "type": {
+              "kind": "primitive",
+              "name": "text"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            }
+          },
+          {
+            "name": "metadata",
+            "type": {
+              "kind": "primitive",
+              "name": "json"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "publishedAt",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "datetime"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "slug",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": true,
+            "isIndexed": false
+          },
+          {
+            "name": "slugGen",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "status",
+            "type": {
+              "kind": "enum",
+              "name": "PostStatus"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "literal",
+              "value": "Draft"
+            }
+          },
+          {
+            "name": "tags",
+            "type": {
+              "kind": "array",
+              "of": {
+                "kind": "primitive",
+                "name": "string"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "title",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 1,
+              "max": 180
+            }
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          }
+        ],
+        "indexes": [
+          {
+            "unique": false,
+            "columns": [
+              {
+                "expr": "authorId"
+              },
+              {
+                "expr": "status"
+              }
+            ]
+          },
+          {
+            "name": "posts_search_gin",
+            "unique": false,
+            "method": "gin",
+            "columns": [
+              {
+                "expr": "metadata"
+              }
+            ]
+          }
+        ],
+        "relations": []
+      },
+      {
+        "name": "Product",
+        "tableName": "products",
+        "fields": [
+          {
+            "name": "attributes",
+            "type": {
+              "kind": "primitive",
+              "name": "json"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "currency",
+            "type": {
+              "kind": "enum",
+              "name": "Currency"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "literal",
+              "value": "USD"
+            }
+          },
+          {
+            "name": "description",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "text"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            }
+          },
+          {
+            "name": "price",
+            "type": {
+              "kind": "primitive",
+              "name": "decimal",
+              "decimalMeta": {
+                "precision": 12,
+                "scale": 2
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "sku",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": true,
+            "isIndexed": false,
+            "length": {
+              "min": 3,
+              "max": 64
+            }
+          },
+          {
+            "name": "tags",
+            "type": {
+              "kind": "array",
+              "of": {
+                "kind": "primitive",
+                "name": "string"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "title",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 1,
+              "max": 160
+            }
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          }
+        ],
+        "indexes": [
+          {
+            "unique": false,
+            "columns": [
+              {
+                "expr": "title"
+              }
+            ]
+          },
+          {
+            "name": "products_price_idx",
+            "unique": false,
+            "columns": [
+              {
+                "expr": "currency"
+              },
+              {
+                "expr": "price"
+              }
+            ]
+          }
+        ],
+        "relations": []
+      },
+      {
+        "name": "Profile",
+        "tableName": "profiles",
+        "fields": [
+          {
+            "name": "birthday",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "date"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            }
+          },
+          {
+            "name": "phone",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "string"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 7,
+              "max": 32
+            }
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          },
+          {
+            "name": "userId",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": false,
+            "isUnique": true,
+            "isIndexed": false,
+            "reference": {
+              "model": "User",
+              "field": "id"
+            }
+          }
+        ],
+        "indexes": [
+          {
+            "unique": false,
+            "columns": [
+              {
+                "expr": "userId"
+              }
+            ]
+          }
+        ],
+        "relations": []
+      },
+      {
+        "name": "Tag",
+        "tableName": "tags",
+        "fields": [
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            }
+          },
+          {
+            "name": "name",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": true,
+            "isIndexed": false,
+            "length": {
+              "min": 1,
+              "max": 64
+            }
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          }
+        ],
+        "indexes": [],
+        "relations": []
+      },
+      {
+        "name": "User",
+        "tableName": "users",
+        "fields": [
+          {
+            "name": "avatar",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "bytes"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "bio",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "text"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "createdAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "now"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "email",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": true,
+            "isIndexed": false,
+            "length": {
+              "min": 3,
+              "max": 254
+            }
+          },
+          {
+            "name": "handle",
+            "type": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "isPrimaryKey": false,
+            "isUnique": true,
+            "isIndexed": false,
+            "length": {
+              "min": 3,
+              "max": 30
+            }
+          },
+          {
+            "name": "id",
+            "type": {
+              "kind": "primitive",
+              "name": "uuid"
+            },
+            "isPrimaryKey": true,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "func",
+              "value": "uuidv7"
+            },
+            "isSystemField": true
+          },
+          {
+            "name": "isActive",
+            "type": {
+              "kind": "primitive",
+              "name": "boolean"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "defaultValue": {
+              "kind": "literal",
+              "value": "true"
+            }
+          },
+          {
+            "name": "name",
+            "type": {
+              "kind": "nullable",
+              "of": {
+                "kind": "primitive",
+                "name": "string"
+              }
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "length": {
+              "min": 1,
+              "max": 120
+            }
+          },
+          {
+            "name": "settings",
+            "type": {
+              "kind": "primitive",
+              "name": "json"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false
+          },
+          {
+            "name": "updatedAt",
+            "type": {
+              "kind": "primitive",
+              "name": "datetime"
+            },
+            "isPrimaryKey": false,
+            "isUnique": false,
+            "isIndexed": false,
+            "isSystemField": true
+          }
+        ],
+        "indexes": [
+          {
+            "unique": false,
+            "columns": [
+              {
+                "expr": "handle"
+              }
+            ]
+          },
+          {
+            "name": "users_active_idx",
+            "unique": false,
+            "columns": [
+              {
+                "expr": "isActive"
+              }
+            ]
+          }
+        ],
+        "relations": []
+      }
+    ]
+  },
+  "generatedAt": "2025-09-23T21:34:03.181Z",
+  "lastMigrationId": "2025-09-23T21-34-03-163Z"
+}

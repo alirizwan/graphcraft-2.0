@@ -1,4 +1,4 @@
-import { TypeRef } from '../gsl';
+import { TypeRef } from '../../types/ast';
 
 export interface DialectCapabilities {
   arrays: boolean;

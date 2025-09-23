@@ -10,7 +10,8 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
     "format": "prettier --write .",
-    "start:utils": "tsx packages/utils/src/index.ts"
+    "start:utils": "tsx packages/utils/src/index.ts",
+    "start:generate": "tsx packages/utils/src/cli/generate.ts"
   },
   "devDependencies": {
     "@rollup/plugin-commonjs": "^26.0.0",
