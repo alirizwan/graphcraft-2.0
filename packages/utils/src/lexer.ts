@@ -1,4 +1,5 @@
 import { Token, TokenType } from './types/lexer';
+import { SchemaIR, TypeRef } from './types/ast';
 import { GslError } from './error';
 
 export const KNOWN_FIELD_ATTRS = [
@@ -193,4 +194,27 @@ export function lex(input: string): Token[] {
 
   push('eof');
   return tokens;
+}
+
+export function resolveTypes(schema: SchemaIR): void {
+  const modelNames = new Set(schema.models.map(m => m.name));
+  const enumNames  = new Set(schema.enums.map(e => e.name));
+
+  for (const m of schema.models) {
+    for (const f of m.fields) {
+      resolveFieldType(f.type);
+      function resolveFieldType(t: TypeRef): void {
+        if (t.kind === "enum") {
+          if (enumNames.has(t.name)) return;             // real enum
+          if (modelNames.has(t.name)) {                  // it’s actually a model
+            (t as any).kind = "model";
+            return;
+          }
+          // keep enum; later validator will error if truly unknown
+          return;
+        }
+        if (t.kind === "array" || t.kind === "nullable") resolveFieldType(t.of);
+      }
+    }
+  }
 }

@@ -46,19 +46,23 @@ export type TypeRef =
     }
   | { kind: 'enum'; name: string }
   | { kind: 'array'; of: TypeRef }
+  | { kind: "model"; name: string }
   | { kind: 'nullable'; of: TypeRef };
 
 type DefaultArg = { kind: 'func'; name: string } | { kind: 'literal'; value: unknown };
 type RefArg = { model: string; field: string };
 type LengthArg = { min: number; max: number };
 type GeneratedArg = { sql: string; stored: boolean };
-type AsArg = { kind: SemanticKind };
+//type AsArg = { kind: SemanticKind };
 type CommentArg = { text: string };
 type RawArg = { raw: string };
+type ViaArg = { name: string };
+type AsArg = { name: string };
+type ActionArg = { action: OnAction };
 
 export interface Attribute {
-  name: 'pk' | 'unique' | 'index' | 'default' | 'ref' | 'length' | string; // e.g. "pk", "unique", "default", "ref"
-  args?: DefaultArg | RefArg | LengthArg | RawArg | CommentArg | GeneratedArg | AsArg;
+  name: 'pk' | 'unique' | 'index' | 'default' | 'ref' | 'length' | "via" | "thru" | "as" | "onDelete" | "onUpdate" | string; // e.g. "pk", "unique", "default", "ref"
+  args?: DefaultArg | RefArg | LengthArg | RawArg | CommentArg | GeneratedArg | AsArg | ActionArg | ViaArg;
 }
 
 export type OnAction = "NO_ACTION" | "RESTRICT" | "CASCADE" | "SET_NULL" | "SET_DEFAULT";
@@ -110,6 +114,19 @@ export interface EnumIR {
   comment?: string;
 }
 
+export type RelationKind = "belongsTo" | "hasOne" | "hasMany" | "manyToMany";
+export interface RelationIR {
+  name: string;
+  kind: RelationKind;
+  sourceModel: string;
+  targetModel: string;
+  through?: string;               // join model for manyToMany
+  foreignKey?: string;            // FK on source (or on join for M2M)
+  otherKey?: string;              // FK on join (M2M)
+  onDelete?: OnAction;
+  onUpdate?: OnAction;
+}
+
 export type DefaultValueIR = { kind: 'func'; value: string } | { kind: 'literal'; value: unknown };
 
 export interface FieldIR {
@@ -126,6 +143,15 @@ export interface FieldIR {
   isSystemField?: boolean;
   nullable?: boolean;
   renameFrom?: string;
+  relation?: {
+    targetModel: string;              // e.g. "User"
+    alias?: string;                   // from @as
+    via?: string;                     // join model name for M:N
+    targetField?: string;             // from @ref(id)
+    onDelete?: OnAction;
+    onUpdate?: OnAction;
+    oneToOne?: boolean;               // inferred by @unique on FK
+  };
 }
 
 export interface IndexIR {
@@ -141,6 +167,7 @@ export interface ModelIR {
   tableName: string;
   fields: FieldIR[];
   indexes: IndexIR[];
+  relations: RelationIR[];
   comment?: string;
   renameFrom?: string;
   systemFields?: { id?: boolean; createdAt?: boolean; updatedAt?: boolean; deletedAt?: boolean };

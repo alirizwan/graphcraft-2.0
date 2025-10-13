@@ -28,8 +28,8 @@ export default class SchemaParser {
     this.sourceInput = input;
   }
 
-  private current() {
-    return this.tokens[this.tokenIndex];
+  private current(ahead: number = 0) {
+    return this.tokens[this.tokenIndex + ahead];
   }
 
   private moveAhead() {
@@ -693,7 +693,7 @@ export default class SchemaParser {
         );
       }
 
-      case 'ref': {
+      /*case 'ref': {
         this.requireParenOpen(attrName);
         if (!this.match('ident')) {
           const t = this.current();
@@ -733,6 +733,53 @@ export default class SchemaParser {
           name: 'ref',
           args: { model: modelToken.value!, field: fieldToken.value! } as const,
         };
+      }*/
+
+      case "ref": {
+        this.consume("lparen");
+        if (this.match("ident") && this.current(1)?.type === "dot") {
+          const model = this.consume("ident").value!;
+          this.consume("dot");
+          const field = this.consume("ident").value!;
+          this.consume("rparen");
+          return { name: "ref", args: { model, field } as const };
+        } else {
+          const field = this.consume("ident", undefined, "target field").value!;
+          this.consume("rparen");
+          return { name: "ref", args: { field } as const }; // model omitted ⇒ use relation.targetModel later
+        }
+      }
+
+      case "via":
+      case "thru": {                         // alias "thru" -> same meaning
+        this.consume("lparen");
+        const join = this.consume("ident").value!;
+        this.consume("rparen");
+        return { name: "via", args: { name: join } as const };
+      }
+
+      case "as": {
+        this.consume("lparen");
+        const alias = this.match("string") ? this.consume("string").value! : this.consume("ident").value!;
+        this.consume("rparen");
+        return { name: "as", args: { name: alias } as const };
+      }
+
+      case "onDelete":
+      case "onUpdate": {
+        const which = attrName as "onDelete" | "onUpdate";
+        this.consume("lparen");
+        const val = this.consume("ident", undefined, "action").value!.toUpperCase();
+        this.consume("rparen");
+        const ALLOWED = ["NO_ACTION","RESTRICT","CASCADE","SET_NULL","SET_DEFAULT"];
+        if (!ALLOWED.includes(val)) {
+          throw new GslError(
+            `Invalid ${which} action '${val}'.`,
+            this.current().line, this.current().column,
+            `Allowed: ${ALLOWED.join(", ")}`, makeCodeFrame(this.sourceInput, this.current().line, this.current().column)
+          );
+        }
+        return { name: which, args: { action: val } as const };
       }
 
       case 'generated': {
